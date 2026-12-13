@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "static",
+  "regions": ["sin1"],
+  "functions": { "api/index.py": { "includeFiles": "static/fonts/**", "maxDuration": 30 } },
+  "rewrites": [{ "source": "/api/:path*", "destination": "/api/index?__path=:path*" }],
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }]
+}

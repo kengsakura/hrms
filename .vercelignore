@@ -1,0 +1,6 @@
+hrms_sim.db
+__pycache__
+*.pyc
+start.bat
+.env*
+README.md
