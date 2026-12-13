@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""ฐานข้อมูล: ใช้ Postgres (Supabase) เมื่อมี POSTGRES_URL หรือ DATABASE_URL ไม่งั้นใช้ SQLite ในเครื่อง"""
+"""ฐานข้อมูล: ใช้ Postgres (Supabase) เมื่อมี POSTGRES_URL (หรือ PGHOST + PGPASSWORD) ไม่งั้นใช้ SQLite ในเครื่อง"""
 import os
 import sqlite3
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -7,6 +7,10 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 BASE = os.path.dirname(os.path.abspath(__file__))
 SQLITE_FILE = os.path.join(BASE, "hrms_sim.db")
 PG_URL = os.environ.get("POSTGRES_URL") or os.environ.get("DATABASE_URL") or ""
+# หรือกรอกแยกช่อง (ไม่ต้องประกอบ URL เอง และรหัสผ่านมีอักขระพิเศษได้)
+PG_PARTS = {key: os.environ.get(name, "").strip() for key, name in (
+    ("host", "PGHOST"), ("port", "PGPORT"), ("dbname", "PGDATABASE"), ("user", "PGUSER"), ("password", "PGPASSWORD"))}
+USE_PG = bool(PG_URL or (PG_PARTS["host"] and PG_PARTS["password"]))
 
 TABLES = {
     "users": """id INTEGER PRIMARY KEY, username TEXT UNIQUE, password TEXT,
@@ -74,8 +78,14 @@ class Pg(_Base):
     def __init__(self):
         import psycopg
         # prepare_threshold=None: ตัวรวมการเชื่อมต่อของ Supabase (transaction mode) ใช้ prepared statement ไม่ได้
-        self.con = psycopg.connect(_clean_url(PG_URL), row_factory=_row_factory,
-                                   prepare_threshold=None, connect_timeout=10)
+        opts = dict(row_factory=_row_factory, prepare_threshold=None, connect_timeout=10)
+        if PG_URL:
+            self.con = psycopg.connect(_clean_url(PG_URL), **opts)
+        else:
+            parts = {k: v for k, v in PG_PARTS.items() if v}
+            if parts["host"] not in ("localhost", "127.0.0.1"):
+                parts["sslmode"] = "require"
+            self.con = psycopg.connect(**parts, **opts)
 
     def execute(self, sql, args=()):
         sql = sql.replace(" LIKE ?", " ILIKE ?").replace("?", "%s")
@@ -97,4 +107,4 @@ class Pg(_Base):
 
 
 def db():
-    return Pg() if PG_URL else Lite()
+    return Pg() if USE_PG else Lite()

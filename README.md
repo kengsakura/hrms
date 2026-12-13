@@ -33,6 +33,7 @@
 ## ออนไลน์ (Vercel + Supabase)
 
 - มีตัวแปร `POSTGRES_URL` (หรือ `DATABASE_URL`) = ใช้ Postgres ของ Supabase, ไม่มี = ใช้ SQLite ในเครื่องเหมือนเดิม
+- หรือใส่แยกช่อง `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` (ค่าจากปุ่ม Connect → Transaction pooler ของ Supabase)
 - การเชื่อมต่อ: ใน Vercel เลือกโปรเจกต์ → Storage → Create Database → Supabase (แพลนฟรี, ภูมิภาค Singapore) แล้ว deploy ใหม่หนึ่งครั้ง
 - ตารางและบัญชีฝึกจะถูกสร้างเองเมื่อมีคนเข้าใช้ครั้งแรก
 - ถ้าต้องการรหัสเริ่มต้นอื่นที่ไม่ใช่ค่าในเครื่อง ให้ตั้ง `SEED_PASSWORD` ใน Vercel → Settings → Environment Variables ก่อนเข้าใช้ครั้งแรก

@@ -50,7 +50,7 @@ def checkpw(pw, stored):
 
 
 def init_db(reset=False):
-    if reset and not database.PG_URL and os.path.exists(database.SQLITE_FILE):
+    if reset and not database.USE_PG and os.path.exists(database.SQLITE_FILE):
         os.remove(database.SQLITE_FILE)
     with db() as con:
         con.lock()
@@ -223,7 +223,7 @@ class H(BaseHTTPRequestHandler):
     def guarded(self, route):
         try:
             if self.path.startswith("/api/") and self.path.split("?")[0] != "/api/lookups":
-                if ONLINE and not database.PG_URL:
+                if ONLINE and not database.USE_PG:
                     return self.send_json({"error": "ยังไม่ได้เชื่อมฐานข้อมูล Supabase"}, 503)
                 ensure_db()
             route()
@@ -421,6 +421,6 @@ class H(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     init_db(reset="--reset" in sys.argv)
     print(f"ระบบจำลอง HRMS (ฝึกอบรม) เปิดที่ http://localhost:{PORT}")
-    print("ฐานข้อมูล: " + ("Postgres (ออนไลน์)" if database.PG_URL else "SQLite ในเครื่อง"))
+    print("ฐานข้อมูล: " + ("Postgres (ออนไลน์)" if database.USE_PG else "SQLite ในเครื่อง"))
     print("ใช้ในห้องอบรมผ่าน LAN: ตั้ง HOST=0.0.0.0 ก่อนรัน   ปิดด้วย Ctrl+C")
     ThreadingHTTPServer((HOST, PORT), H).serve_forever()
